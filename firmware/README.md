@@ -231,7 +231,7 @@ Summary:
 - **115 `scripts`** (string, ro, max 255): the agent's user scripts as compact JSON `[["<id>","<label>"],...]` (0..5 items, at most 221 bytes). Not reported until the agent has sent its list once. **116 `script_run`** (string, rw, max 12): push button; see "User scripts".
 - **Before flashing a firmware with DPs 115/116**, create them in the Tuya platform (product → function definition → custom TuyaLink properties): code `scripts`, type string, max length 255, read-only (report only); code `script_run`, type string, max length 12, read-write (send and report). The platform assigns the `abilityId`s in sequence: check that they are 115 and 116 (the firmware only uses the codes on the wire, but the docs, `schema/dp.json` and the panel use the numbers). After creating or editing them, **publish the thing model**: a draft is not used by the device. Without them the cloud drops those two properties and stores the others (`partialFailure`, code 2006, `"properties scripts not definition"` in Online Debugging), so the panel never sees the scripts list; `!status` counts it in `cloud_report_errors`.
 - **Reporting policy**: asynchronous, from the application task and only with MQTT connected.
-  - Telemetry: if it changes ≥ 20 tenths (with at least 5 s between reports) or any change every 30 s.
+  - Telemetry: if it changes ≥ 250 tenths (with at least 60 s between reports) or any change every 5 min (Tuya flags devices that report too much data per day).
   - Uptime: at most one per minute.
   - The rest: on change.
   - Each DP has a minimum interval ≥ 300 ms (≤ 200 reports/DP/min).

@@ -147,7 +147,7 @@ flowchart LR
 | 115 | `scripts` | string | ro | ≤255; compact JSON `[["<id>","<label>"],...]` of the agent's user scripts (0..5, ≤221 bytes); not reported until the agent sends its list | agent |
 | 116 | `script_run` | string | rw (push button) | ≤12; `<id>` of a script in 115 → `cmd script:<id>`; result in 113; reported back to `""` | dongle |
 
-Reporting policy: telemetry every 30 s or if it changes by >2 points; at most 200 reports/DP/60 s; asynchronous reporting (deduplicates). With TuyaLink the "Code" column is the property identifier in the JSON and the number is the `abilityId`; enums are sent as strings and `fault` as an integer (bit mask).
+Reporting policy: telemetry every 5 min, or earlier (at most once a minute) if it changes by ≥25 points (changed from 30 s / 2 points in 2026-12 because Tuya flagged the daily data volume); `pc_uptime` every 5 min; at most 200 reports/DP/60 s; asynchronous reporting (deduplicates). With TuyaLink the "Code" column is the property identifier in the JSON and the number is the `abilityId`; enums are sent as strings and `fault` as an integer (bit mask).
 
 ## 6. VBUS measurement — dropped
 

@@ -6,19 +6,26 @@
 
 #define ELAPSED(now, t) ((int32_t)((uint32_t)(now) - (uint32_t)(t)))
 
-/* Telemetry policy (§5): every 30 s or on a change > 2 points (20 tenths).
+/* Telemetry policy (§5): any change at most every 5 min, or earlier on a change
+ * >= 25 points (250 tenths) but never more than once a minute. Tuya flags devices
+ * that report too much data per day: this keeps every telemetry DP at <= 288
+ * periodic reports/day (<= 1440 in the worst case of constant large swings).
  * Every min_interval is >= 300 ms, so no DP can exceed 200 reports/min. */
+#define TELE_PERIOD_MS    300000u /* report any change at most this often */
+#define TELE_EARLY_DELTA  250     /* tenths: early report on a change this large */
+#define TELE_EARLY_MIN_MS 60000u  /* ... but never more often than this */
+#define UPTIME_PERIOD_MS  300000u
 static const dpm_desc_t k_dps[DPM_COUNT] = {
     {DP_PC_STATE, "pc_state", DPT_ENUM, false, 0, 5, 0, 1000, 0},
     {DP_POWER_ON, "power_on", DPT_BOOL, true, 0, 1, 0, 300, 0},
     {DP_POWER_OFF, "power_off", DPT_BOOL, true, 0, 1, 0, 300, 0},
     {DP_REBOOT, "reboot", DPT_BOOL, true, 0, 1, 0, 300, 0},
-    {DP_CPU, "cpu_usage", DPT_VALUE, false, 0, 1000, 20, 5000, 30000},
-    {DP_MEM, "mem_usage", DPT_VALUE, false, 0, 1000, 20, 5000, 30000},
-    {DP_DISK_FREE, "disk_free", DPT_VALUE, false, 0, 1000, 20, 5000, 30000},
+    {DP_CPU, "cpu_usage", DPT_VALUE, false, 0, 1000, TELE_EARLY_DELTA, TELE_EARLY_MIN_MS, TELE_PERIOD_MS},
+    {DP_MEM, "mem_usage", DPT_VALUE, false, 0, 1000, TELE_EARLY_DELTA, TELE_EARLY_MIN_MS, TELE_PERIOD_MS},
+    {DP_DISK_FREE, "disk_free", DPT_VALUE, false, 0, 1000, TELE_EARLY_DELTA, TELE_EARLY_MIN_MS, TELE_PERIOD_MS},
     {DP_AGENT_ONLINE, "agent_online", DPT_BOOL, false, 0, 1, 0, 1000, 0},
     {DP_WAKE_METHOD, "wake_method", DPT_ENUM, true, 0, 2, 0, 300, 0},
-    {DP_PC_UPTIME, "pc_uptime", DPT_VALUE, false, 0, 999999999, 0x7fffffff, 60000, 60000},
+    {DP_PC_UPTIME, "pc_uptime", DPT_VALUE, false, 0, 999999999, 0x7fffffff, UPTIME_PERIOD_MS, UPTIME_PERIOD_MS},
     {DP_PC_HOSTNAME, "pc_hostname", DPT_STR, false, 0, DPM_HOST_MAX, 0, 1000, 0},
     {DP_CMD_COUNTDOWN, "cmd_countdown", DPT_VALUE, true, 0, 60, 1, 300, 0},
     {DP_LAST_RESULT, "last_result", DPT_ENUM, false, 0, 5, 0, 300, 0},

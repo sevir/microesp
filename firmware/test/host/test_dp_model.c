@@ -107,20 +107,20 @@ static void test_telemetry_threshold_and_periodic(void)
     dpm_init(&M);
     dpm_set(&M, DP_CPU, 100);
     TEST_ASSERT_EQUAL(1, collect_mark(0, ids));
-    dpm_set(&M, DP_CPU, 119); /* < 20 tenths */
-    TEST_ASSERT_EQUAL(0, collect_mark(10000, ids));
-    dpm_set(&M, DP_CPU, 121); /* >= 20 tenths but within 5 s throttle */
-    TEST_ASSERT_EQUAL(0, collect_mark(4000, ids));
-    TEST_ASSERT_EQUAL(1, collect_mark(10000, ids));
-    dpm_set(&M, DP_CPU, 125); /* small change: only after 30 s */
-    TEST_ASSERT_EQUAL(0, collect_mark(39999, ids));
-    TEST_ASSERT_EQUAL(1, collect_mark(40000, ids));
-    /* uptime: once a minute */
+    dpm_set(&M, DP_CPU, 349); /* < 250 tenths: no early report */
+    TEST_ASSERT_EQUAL(0, collect_mark(120000, ids));
+    dpm_set(&M, DP_CPU, 350); /* >= 250 tenths but within the 60 s throttle */
+    TEST_ASSERT_EQUAL(0, collect_mark(59999, ids));
+    TEST_ASSERT_EQUAL(1, collect_mark(60000, ids));
+    dpm_set(&M, DP_CPU, 360); /* small change: only after 5 min */
+    TEST_ASSERT_EQUAL(0, collect_mark(359999, ids));
+    TEST_ASSERT_EQUAL(1, collect_mark(360000, ids));
+    /* uptime: once every 5 min */
     dpm_set(&M, DP_PC_UPTIME, 10);
-    TEST_ASSERT_EQUAL(1, collect_mark(40000, ids));
-    dpm_set(&M, DP_PC_UPTIME, 30);
-    TEST_ASSERT_EQUAL(0, collect_mark(99999, ids));
-    TEST_ASSERT_EQUAL(1, collect_mark(100000, ids));
+    TEST_ASSERT_EQUAL(1, collect_mark(360000, ids));
+    dpm_set(&M, DP_PC_UPTIME, 300);
+    TEST_ASSERT_EQUAL(0, collect_mark(659999, ids));
+    TEST_ASSERT_EQUAL(1, collect_mark(660000, ids));
 }
 
 static void test_force_all_and_strings(void)

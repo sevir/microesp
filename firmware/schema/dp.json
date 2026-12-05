@@ -28,8 +28,8 @@
   },
   "report_policy": {
     "mode": "async from the app task: change thresholds + per-DP throttle; QoS 1, done on PUBACK; every DP force-reported on each MQTT connection",
-    "telemetry": "105/106/107 (cpu_usage, mem_usage, disk_free): change >= 20 tenths (min 5 s apart) or any change every 30 s",
-    "pc_uptime": "110: at most once per 60 s",
+    "telemetry": "105/106/107 (cpu_usage, mem_usage, disk_free): change >= 250 tenths (min 60 s apart) or any change every 300 s",
+    "pc_uptime": "110: at most once per 300 s",
     "rate_limit": "every DP min interval >= 300 ms (<= 200 reports/DP/60 s)"
   },
   "dps": [
