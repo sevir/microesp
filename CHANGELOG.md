@@ -2,6 +2,12 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning follows [SemVer](https://semver.org/). Firmware and agent share the version number (tag `vX.Y.Z`, which must match `CONFIG_PROJECT_VERSION` in `firmware/app_default.config`).
 
+## 0.4.3 - 2026-12-05
+
+### Changed
+
+- **Firmware: telemetry reported to the cloud every 5 minutes.** Tuya flagged the device for reporting too much data per day: CPU noise crossed the 2-point threshold almost constantly, so `cpu_usage` went out every 5-10 s. `cpu_usage`, `mem_usage` and `disk_free` now report any change at most every 5 min, or earlier on a change of 25 points or more (at most once a minute); `pc_uptime` every 5 min. State and command DPs still report at once. Expected traffic drops from ~3k-17k to ~300-600 reports/day with the PC on; the panel's telemetry can lag up to 5 min.
+
 ## 0.4.2 - 2026-10-05
 
 ### Fixed
